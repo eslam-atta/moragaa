@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مراجعات مس إسراء عطا</title>
+<meta name="description" content="مراجعات المنهج المصري، من الصف الأول الابتدائي لثالثة إعدادي، مادة مادة.">
+<meta name="theme-color" content="#14453a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مراجعات">
+<link rel="icon" href="icon-192.png" sizes="192x192">
+<style>
+  :root{
+    --paper:#f4efe4;
+    --card:#fffdf8;
+    --ink:#1a1714;
+    --ink-soft:#5c554b;
+    --line:rgba(26,23,20,.12);
+    --accent:#14453a;
+    --accent-soft:#e3ece6;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--paper);color:var(--ink);
+    font-family:"Noto Naskh Arabic","Amiri","Scheherazade New","Segoe UI",Tahoma,serif;
+    min-height:100vh;
+    padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 26px);
+  }
+  header{
+    position:sticky;top:0;z-index:10;
+    background:rgba(244,239,228,.95);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+    padding:14px 18px 12px;
+  }
+  .bar{display:flex;align-items:center;gap:10px}
+  .brand{flex:1;min-width:0}
+  h1{font-size:19px;margin:0;font-weight:700;line-height:1.3}
+  .sub{font-size:12.5px;color:var(--ink-soft);margin-top:2px}
+  #install{display:none;border:1px solid var(--line);background:var(--accent);color:#f4efe4;
+    font-family:inherit;font-size:13px;padding:8px 12px;border-radius:999px;cursor:pointer}
+  #back{display:none;border:1px solid var(--line);background:transparent;color:var(--ink);
+    font-family:inherit;font-size:14px;padding:7px 12px;border-radius:999px;cursor:pointer}
+  main{max-width:640px;margin:0 auto;padding:18px 16px 0}
+  .stage{font-size:13.5px;color:var(--ink-soft);margin:20px 4px 8px;font-weight:700;letter-spacing:0}
+  .stage:first-child{margin-top:4px}
+  .card{
+    background:var(--card);border:1px solid rgba(26,23,20,.08);border-radius:18px;
+    box-shadow:0 1px 2px rgba(26,23,20,.04);overflow:hidden;
+  }
+  .row{
+    display:flex;align-items:center;gap:12px;width:100%;text-align:right;
+    background:transparent;border:0;border-bottom:1px solid var(--line);
+    font-family:inherit;color:var(--ink);padding:15px 16px;font-size:16.5px;cursor:pointer;
+  }
+  .row:last-child{border-bottom:0}
+  .row .name{flex:1;min-width:0}
+  .row .meta{font-size:12.5px;color:var(--ink-soft);white-space:nowrap}
+  .row .chev{color:var(--ink-soft);font-size:15px}
+  .badge{
+    font-size:11.5px;color:var(--accent);background:var(--accent-soft);
+    border-radius:999px;padding:2px 8px;white-space:nowrap
+  }
+  .lead{font-size:14.5px;color:var(--ink-soft);line-height:1.8;margin:6px 4px 16px}
+  h2{font-size:18.5px;margin:0 0 12px;font-weight:700}
+  .sec-title{
+    display:flex;align-items:center;gap:8px;margin:24px 4px 10px;
+    font-size:16px;font-weight:700;color:var(--accent)
+  }
+  .sec-title span{font-size:12.5px;font-weight:400;color:var(--ink-soft)}
+  .empty{
+    background:var(--card);border:1px dashed rgba(26,23,20,.2);border-radius:18px;
+    padding:26px 18px;text-align:center;color:var(--ink-soft);font-size:15px;line-height:1.9
+  }
+  .empty b{color:var(--ink);display:block;font-size:16px;margin-bottom:6px}
+  .rev{background:var(--card);border:1px solid rgba(26,23,20,.08);border-radius:18px;padding:18px;margin-bottom:12px}
+  .rev h3{font-size:17px;margin:0 0 10px}
+  .rev p{font-size:16px;line-height:1.95;margin:0 0 10px}
+  .qa{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+  .q{font-weight:700;font-size:15.5px;line-height:1.9;margin:0 0 4px}
+  .a{font-size:15.5px;line-height:1.95;margin:0;color:var(--ink-soft)}
+  #toast{position:fixed;right:50%;transform:translateX(50%) translateY(20px);
+    bottom:calc(env(safe-area-inset-bottom) + 22px);background:var(--ink);color:var(--paper);
+    font-size:14px;padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;
+    transition:opacity .2s ease,transform .2s ease;z-index:50}
+  #toast.show{opacity:1;transform:translateX(50%) translateY(0)}
+  .offline{display:none;background:#efe4cf;color:#5a4a2c;font-size:12.5px;text-align:center;
+    padding:6px 10px;border-bottom:1px solid var(--line)}
+  body.is-offline .offline{display:block}
+</style>
+</head>
+<body>
+<div class="offline">إنت أوفلاين. اللي اتفتح قبل كده شغال، والباقي هيتحمّل لما النت يرجع.</div>
+<header>
+  <div class="bar">
+    <button id="back" type="button">رجوع</button>
+    <div class="brand">
+      <h1 id="title">مراجعات</h1>
+      <div class="sub" id="subtitle">مس إسراء عطا · المنهج المصري</div>
+    </div>
+    <button id="install" type="button">ثبّت التطبيق</button>
+  </div>
+</header>
+<main id="app"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+(function(){
+  "use strict";
+  var DATA_URL = "data.json";
+  var app = document.getElementById("app");
+  var elTitle = document.getElementById("title");
+  var elSub = document.getElementById("subtitle");
+  var elBack = document.getElementById("back");
+  var elInstall = document.getElementById("install");
+  var elToast = document.getElementById("toast");
+  var data = null;
+
+  var arNum = new Intl.NumberFormat("ar-EG");
+
+  function toast(msg){
+    elToast.textContent = msg; elToast.classList.add("show");
+    clearTimeout(toast.t); toast.t = setTimeout(function(){ elToast.classList.remove("show"); }, 1900);
+  }
+  function el(tag, cls, text){
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function findYear(id){
+    for (var i=0;i<data.years.length;i++) if (data.years[i].id === id) return data.years[i];
+    return null;
+  }
+  function findSubject(y, id){
+    for (var i=0;i<y.subjects.length;i++) if (y.subjects[i].id === id) return y.subjects[i];
+    return null;
+  }
+  function revisionsOf(s){ return (s && s.revisions) ? s.revisions : []; }
+
+  function row(name, meta, badge, onClick){
+    var b = el("button", "row");
+    b.type = "button";
+    var n = el("span", "name", name);
+    b.appendChild(n);
+    if (badge){
+      var bd = el("span", "badge", badge);
+      b.appendChild(bd);
+    }
+    if (meta){
+      var m = el("span", "meta", meta);
+      b.appendChild(m);
+    }
+    b.appendChild(el("span", "chev", "‹"));
+    b.addEventListener("click", onClick);
+    return b;
+  }
+
+  function renderHome(){
+    elTitle.textContent = "مراجعات مس إسراء عطا";
+    elSub.textContent = "مس إسراء عطا · المنهج المصري";
+    elBack.style.display = "none";
+    app.innerHTML = "";
+    app.appendChild(el("p", "lead", "اختار السنة، بعدها المادة، وهتلاقي المراجعات جواها. المراجعات بتتضاف سنة سنة."));
+    var stages = {};
+    data.years.forEach(function(y){
+      if (!stages[y.stage]) stages[y.stage] = [];
+      stages[y.stage].push(y);
+    });
+    Object.keys(stages).forEach(function(stage){
+      app.appendChild(el("div", "stage", stage));
+      var card = el("div", "card");
+      stages[stage].forEach(function(y){
+        var total = y.subjects.reduce(function(a,s){ return a + revisionsOf(s).length; }, 0);
+        card.appendChild(row(
+          y.name,
+          arNum.format(y.subjects.length) + " مواد",
+          total ? arNum.format(total) + " مراجعة" : "لسه",
+          function(){ location.hash = "#/" + y.id; }
+        ));
+      });
+      app.appendChild(card);
+    });
+    window.scrollTo(0,0);
+  }
+
+  function renderYear(y){
+    elTitle.textContent = y.name;
+    elSub.textContent = y.stage;
+    elBack.style.display = "inline-block";
+    app.innerHTML = "";
+    app.appendChild(el("div", "stage", "المواد"));
+    var card = el("div", "card");
+    y.subjects.forEach(function(s){
+      var n = revisionsOf(s).length;
+      card.appendChild(row(
+        s.name,
+        n ? arNum.format(n) + " مراجعة" : "لسه",
+        s.core ? null : "خارج المجموع",
+        function(){ location.hash = "#/" + y.id + "/" + s.id; }
+      ));
+    });
+    app.appendChild(card);
+    window.scrollTo(0,0);
+  }
+
+  function renderSubject(y, s){
+    elTitle.textContent = s.name;
+    elSub.textContent = y.name;
+    elBack.style.display = "inline-block";
+    app.innerHTML = "";
+    var head = el("div", "sec-title");
+    head.appendChild(document.createTextNode("مراجعات"));
+    head.appendChild(el("span", "", s.core ? "مادة أساسية" : "خارج المجموع"));
+    app.appendChild(head);
+    var revs = revisionsOf(s);
+    if (!revs.length){
+      var empty = el("div", "empty");
+      empty.appendChild(el("b", "", "مفيش مراجعات هنا لسه"));
+      empty.appendChild(document.createTextNode("المكان جاهز، والمحتوى بيتضاف سنة سنة. لما تنزل مراجعة المادة دي هتلاقيها هنا على طول، من غير تحديث للتطبيق."));
+      app.appendChild(empty);
+    } else {
+      revs.forEach(function(r){
+        var box = el("div", "rev");
+        box.appendChild(el("h3", "", r.title || "مراجعة"));
+        (r.body || []).forEach(function(p){ box.appendChild(el("p", "", p)); });
+        (r.questions || []).forEach(function(q){
+          var qa = el("div", "qa");
+          qa.appendChild(el("p", "q", q.q || ""));
+          qa.appendChild(el("p", "a", q.a || ""));
+          box.appendChild(qa);
+        });
+        app.appendChild(box);
+      });
+    }
+    window.scrollTo(0,0);
+  }
+
+  function route(){
+    var h = (location.hash || "").replace(/^#\/?/, "");
+    var parts = h.split("/").filter(Boolean);
+    if (!data){ return; }
+    if (parts.length === 0){ renderHome(); return; }
+    var y = findYear(decodeURIComponent(parts[0]));
+    if (!y){ renderHome(); return; }
+    if (parts.length === 1){ renderYear(y); return; }
+    var s = findSubject(y, decodeURIComponent(parts[1]));
+    if (!s){ renderYear(y); return; }
+    renderSubject(y, s);
+  }
+
+  elBack.addEventListener("click", function(){ history.back(); });
+  window.addEventListener("hashchange", route);
+
+  var deferredPrompt = null;
+  window.addEventListener("beforeinstallprompt", function(e){
+    e.preventDefault(); deferredPrompt = e; elInstall.style.display = "inline-block";
+  });
+  elInstall.addEventListener("click", function(){
+    if (!deferredPrompt){ toast("من قائمة المتصفح: إضافة إلى الشاشة الرئيسية"); return; }
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function(){ deferredPrompt = null; elInstall.style.display = "none"; });
+  });
+  window.addEventListener("appinstalled", function(){ elInstall.style.display = "none"; });
+  if (window.matchMedia("(display-mode: standalone)").matches || navigator.standalone){
+    elInstall.style.display = "none";
+  }
+
+  function setOffline(){ document.body.classList.toggle("is-offline", !navigator.onLine); }
+  window.addEventListener("online", setOffline);
+  window.addEventListener("offline", setOffline);
+  setOffline();
+
+  function load(){
+    fetch(DATA_URL, {cache:"no-store"}).then(function(r){
+      if (!r.ok) throw new Error("http " + r.status);
+      return r.json();
+    }).then(function(json){ data = json; route(); })
+      .catch(function(){
+        caches.match(DATA_URL).then(function(res){ return res ? res.json() : null; })
+          .then(function(json){
+            if (json){ data = json; route(); }
+            else { app.innerHTML = ""; app.appendChild(el("p", "lead", "محتاج نت مرة واحدة عشان البيانات تتحمّل.")); }
+          });
+      });
+  }
+
+  if ("serviceWorker" in navigator){
+    window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); });
+  }
+  load();
+})();
+</script>
+</body>
+</html>

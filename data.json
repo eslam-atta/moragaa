@@ -1,0 +1,126 @@
+{
+  "_note": "لإضافة مراجعة: ضيف عنصر جوه revisions للمادة. الشكل: {\"id\":\"...\",\"title\":\"...\",\"body\":[\"فقرة\",\"فقرة\"],\"questions\":[{\"q\":\"سؤال\",\"a\":\"إجابة\"}]}. مفيش حاجة تتغير في الكود.",
+  "updated": "2026-12-08",
+  "years": [
+    {
+      "id": "p1",
+      "name": "الصف الأول الابتدائي",
+      "stage": "المرحلة الابتدائية",
+      "subjects": [
+        { "id": "arabic", "name": "اللغة العربية", "core": true, "revisions": [] },
+        { "id": "math", "name": "الرياضيات", "core": true, "revisions": [] },
+        { "id": "english", "name": "اللغة الإنجليزية", "core": true, "revisions": [] },
+        { "id": "religion", "name": "التربية الدينية", "core": false, "revisions": [] },
+        { "id": "ict", "name": "تكنولوجيا المعلومات والاتصال", "core": false, "revisions": [] }
+      ]
+    },
+    {
+      "id": "p2",
+      "name": "الصف الثاني الابتدائي",
+      "stage": "المرحلة الابتدائية",
+      "subjects": [
+        { "id": "arabic", "name": "اللغة العربية", "core": true, "revisions": [] },
+        { "id": "math", "name": "الرياضيات", "core": true, "revisions": [] },
+        { "id": "english", "name": "اللغة الإنجليزية", "core": true, "revisions": [] },
+        { "id": "religion", "name": "التربية الدينية", "core": false, "revisions": [] },
+        { "id": "ict", "name": "تكنولوجيا المعلومات والاتصال", "core": false, "revisions": [] }
+      ]
+    },
+    {
+      "id": "p3",
+      "name": "الصف الثالث الابتدائي",
+      "stage": "المرحلة الابتدائية",
+      "subjects": [
+        { "id": "arabic", "name": "اللغة العربية", "core": true, "revisions": [] },
+        { "id": "math", "name": "الرياضيات", "core": true, "revisions": [] },
+        { "id": "english", "name": "اللغة الإنجليزية", "core": true, "revisions": [] },
+        { "id": "religion", "name": "التربية الدينية", "core": false, "revisions": [] },
+        { "id": "ict", "name": "تكنولوجيا المعلومات والاتصال", "core": false, "revisions": [] }
+      ]
+    },
+    {
+      "id": "p4",
+      "name": "الصف الرابع الابتدائي",
+      "stage": "المرحلة الابتدائية",
+      "subjects": [
+        { "id": "arabic", "name": "اللغة العربية", "core": true, "revisions": [] },
+        { "id": "math", "name": "الرياضيات", "core": true, "revisions": [] },
+        { "id": "english", "name": "اللغة الإنجليزية", "core": true, "revisions": [] },
+        { "id": "science", "name": "العلوم", "core": true, "revisions": [] },
+        { "id": "social", "name": "الدراسات الاجتماعية", "core": true, "revisions": [] },
+        { "id": "religion", "name": "التربية الدينية", "core": false, "revisions": [] },
+        { "id": "ict", "name": "تكنولوجيا المعلومات والاتصال", "core": false, "revisions": [] }
+      ]
+    },
+    {
+      "id": "p5",
+      "name": "الصف الخامس الابتدائي",
+      "stage": "المرحلة الابتدائية",
+      "subjects": [
+        { "id": "arabic", "name": "اللغة العربية", "core": true, "revisions": [] },
+        { "id": "math", "name": "الرياضيات", "core": true, "revisions": [] },
+        { "id": "english", "name": "اللغة الإنجليزية", "core": true, "revisions": [] },
+        { "id": "science", "name": "العلوم", "core": true, "revisions": [] },
+        { "id": "social", "name": "الدراسات الاجتماعية", "core": true, "revisions": [] },
+        { "id": "religion", "name": "التربية الدينية", "core": false, "revisions": [] },
+        { "id": "ict", "name": "تكنولوجيا المعلومات والاتصال", "core": false, "revisions": [] }
+      ]
+    },
+    {
+      "id": "p6",
+      "name": "الصف السادس الابتدائي",
+      "stage": "المرحلة الابتدائية",
+      "subjects": [
+        { "id": "arabic", "name": "اللغة العربية", "core": true, "revisions": [] },
+        { "id": "math", "name": "الرياضيات", "core": true, "revisions": [] },
+        { "id": "english", "name": "اللغة الإنجليزية", "core": true, "revisions": [] },
+        { "id": "science", "name": "العلوم", "core": true, "revisions": [] },
+        { "id": "social", "name": "الدراسات الاجتماعية", "core": true, "revisions": [] },
+        { "id": "religion", "name": "التربية الدينية", "core": false, "revisions": [] },
+        { "id": "ict", "name": "تكنولوجيا المعلومات والاتصال", "core": false, "revisions": [] }
+      ]
+    },
+    {
+      "id": "m1",
+      "name": "الصف الأول الإعدادي",
+      "stage": "المرحلة الإعدادية",
+      "subjects": [
+        { "id": "arabic", "name": "اللغة العربية والخط العربي", "core": true, "revisions": [] },
+        { "id": "math", "name": "الرياضيات", "core": true, "revisions": [] },
+        { "id": "science", "name": "العلوم", "core": true, "revisions": [] },
+        { "id": "social", "name": "الدراسات الاجتماعية", "core": true, "revisions": [] },
+        { "id": "english", "name": "اللغة الإنجليزية", "core": true, "revisions": [] },
+        { "id": "religion", "name": "التربية الدينية", "core": false, "revisions": [] },
+        { "id": "computer", "name": "الكمبيوتر وتكنولوجيا المعلومات", "core": false, "revisions": [] }
+      ]
+    },
+    {
+      "id": "m2",
+      "name": "الصف الثاني الإعدادي",
+      "stage": "المرحلة الإعدادية",
+      "subjects": [
+        { "id": "arabic", "name": "اللغة العربية والخط العربي", "core": true, "revisions": [] },
+        { "id": "math", "name": "الرياضيات", "core": true, "revisions": [] },
+        { "id": "science", "name": "العلوم", "core": true, "revisions": [] },
+        { "id": "social", "name": "الدراسات الاجتماعية", "core": true, "revisions": [] },
+        { "id": "english", "name": "اللغة الإنجليزية", "core": true, "revisions": [] },
+        { "id": "religion", "name": "التربية الدينية", "core": false, "revisions": [] },
+        { "id": "computer", "name": "الكمبيوتر وتكنولوجيا المعلومات", "core": false, "revisions": [] }
+      ]
+    },
+    {
+      "id": "m3",
+      "name": "الصف الثالث الإعدادي",
+      "stage": "المرحلة الإعدادية",
+      "subjects": [
+        { "id": "arabic", "name": "اللغة العربية والخط العربي", "core": true, "revisions": [] },
+        { "id": "math", "name": "الرياضيات", "core": true, "revisions": [] },
+        { "id": "science", "name": "العلوم", "core": true, "revisions": [] },
+        { "id": "social", "name": "الدراسات الاجتماعية", "core": true, "revisions": [] },
+        { "id": "english", "name": "اللغة الإنجليزية", "core": true, "revisions": [] },
+        { "id": "religion", "name": "التربية الدينية", "core": false, "revisions": [] },
+        { "id": "computer", "name": "الكمبيوتر وتكنولوجيا المعلومات", "core": false, "revisions": [] }
+      ]
+    }
+  ]
+}

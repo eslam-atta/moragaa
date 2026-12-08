@@ -734,6 +734,7 @@
         cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
         cv.style.width = W + "px"; cv.style.height = H + "px";
       });
+      wrap.style.height = H + "px";
       paintGuide();
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.lineCap = "round"; ctx.lineJoin = "round";

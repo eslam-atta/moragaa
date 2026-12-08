@@ -107,6 +107,7 @@
   }
   .tip .tip-label{display:block;font-size:12px;color:var(--accent);font-weight:700;margin-bottom:4px}
   .tip p{margin:0;font-size:14.5px;line-height:1.85;color:var(--ink)}
+  .meaning{font-size:15px;line-height:1.95;margin:0 0 8px;color:var(--ink)}
   .hidebtn{
     display:inline-flex;align-items:center;gap:6px;margin:0 4px 12px;
     border:1px solid var(--line);background:transparent;color:var(--ink);
@@ -115,6 +116,33 @@
   body.hide-answers .a{filter:blur(6px);cursor:pointer;user-select:none;-webkit-user-select:none}
   body.hide-answers .a.revealed{filter:none;cursor:auto}
   .hint{font-size:12.5px;color:var(--ink-soft);margin:0 4px 12px}
+  .ayah{display:flex;gap:10px;align-items:flex-start;padding:13px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+  .ayah:last-child{border-bottom:0}
+  .ayah .num{font-size:12px;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:2px 7px;flex:none;margin-top:7px}
+  .ayah .txt{font-size:20px;line-height:2.15;flex:1}
+  .ayah.playing{background:rgba(20,69,58,.08)}
+  .basmala{text-align:center;font-size:19px;padding:12px 10px;margin-bottom:10px;border-bottom:1px dashed var(--line)}
+  .src{font-size:12px;color:var(--ink-soft);line-height:1.75;margin:10px 4px 0}
+  .big{font-size:19px;line-height:2.05;margin:0 0 10px}
+  .stepno{font-size:13px;color:var(--accent);font-weight:700;margin:0 0 6px}
+  .steps{display:flex;gap:6px;margin:0 0 14px}
+  .dot{height:6px;flex:1;border-radius:999px;background:rgba(26,23,20,.12)}
+  .dot.on{background:var(--accent)}
+  .nav{display:flex;gap:10px;margin:16px 0 0}
+  .nav button{flex:1;font-family:inherit;font-size:15px;padding:13px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+  .nav button.primary{background:var(--accent);color:#f4efe4;border-color:var(--accent)}
+  .nav button:disabled{opacity:.45}
+  details.ev{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+  details.ev summary{font-size:13px;color:var(--accent);cursor:pointer;font-weight:700}
+  details.ev p{font-size:15px;line-height:1.95;margin:8px 0 0}
+  .game{background:var(--card);border:1px solid rgba(26,23,20,.08);border-radius:18px;padding:16px;margin-bottom:14px}
+  .game h3{font-size:16.5px;margin:0 0 8px}
+  .opt{display:block;width:100%;text-align:right;font-family:inherit;font-size:15.5px;line-height:1.9;
+    padding:12px 14px;margin:8px 0 0;border-radius:14px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+  .opt.ok{background:#e3ece6;border-color:#14453a}
+  .opt.bad{background:#f6e3e0;border-color:#a03b2e}
+  .opt.done{opacity:.45}
+  .score{font-size:13px;color:var(--ink-soft);margin:10px 0 0}
   #toast{position:fixed;right:50%;transform:translateX(50%) translateY(20px);
     bottom:calc(env(safe-area-inset-bottom) + 22px);background:var(--ink);color:var(--paper);
     font-size:14px;padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;
@@ -247,6 +275,10 @@
       });
       app.appendChild(card);
     });
+    app.appendChild(el("div", "stage", "أقسام تانية"));
+    var extra = el("div", "card");
+    extra.appendChild(row("اعرف دينك", "قرآن · وضوء · أحاديث · ألعاب", null, function(){ location.hash = "#/din"; }));
+    app.appendChild(extra);
     addTip("home");
     addWatermark();
     window.scrollTo(0,0);
@@ -326,11 +358,334 @@
     window.scrollTo(0,0);
   }
 
+  // ---------------------------------------------------------------- اعرف دينك
+  var TTS = {
+    ok: !!window.speechSynthesis,
+    voice: null,
+    refresh: function(){
+      if (!this.ok) return;
+      var vs = window.speechSynthesis.getVoices() || [];
+      for (var i=0;i<vs.length;i++){ if (/^ar/i.test(vs[i].lang)) { this.voice = vs[i]; return; } }
+    },
+    stop: function(){ if (this.ok) window.speechSynthesis.cancel(); },
+    say: function(text, onend){
+      if (!this.ok) return false;
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = (this.voice && this.voice.lang) || "ar-SA";
+      if (this.voice) u.voice = this.voice;
+      u.rate = 0.78;
+      if (onend) { u.onend = onend; u.onerror = function(){ onend(); }; }
+      window.speechSynthesis.speak(u);
+      return true;
+    }
+  };
+  if (TTS.ok){
+    TTS.refresh();
+    try { window.speechSynthesis.addEventListener("voiceschanged", function(){ TTS.refresh(); }); } catch(e){}
+  }
+  function shuffle(a){
+    for (var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+    return a;
+  }
+
+  function renderDin(){
+    elTitle.textContent = "اعرف دينك";
+    elSub.textContent = "مس إسراء عطا · للصغار";
+    elBack.style.display = "inline-block";
+    app.innerHTML = "";
+    app.appendChild(el("p", "lead", "قسم بسيط للطفل: سور قصيرة يرددها، وخطوات الوضوء واحدة واحدة، وأحاديث قصيرة بمصدرها، وألعاب من نفس المحتوى."));
+    var card = el("div", "card");
+    card.appendChild(row("القرآن أقرأ وأردد", arNum.format((data.din.surahs||[]).length) + " سورة", null, function(){ location.hash = "#/din/quran"; }));
+    card.appendChild(row("الوضوء خطوة خطوة", arNum.format((data.din.wudu||[]).length) + " خطوات", null, function(){ location.hash = "#/din/wudu"; }));
+    card.appendChild(row("أحاديث قصيرة", arNum.format((data.din.hadiths||[]).length) + " حديث", null, function(){ location.hash = "#/din/hadith"; }));
+    card.appendChild(row("ألعاب", "من نفس المحتوى", null, function(){ location.hash = "#/din/games"; }));
+    app.appendChild(card);
+    app.appendChild(el("p", "src", (data.din.quran_source||"") + " " + (data.din.hadith_source||"")));
+    addTip("din");
+    addWatermark();
+    window.scrollTo(0,0);
+  }
+
+  function findSurah(n){
+    var list = (data.din && data.din.surahs) ? data.din.surahs : [];
+    for (var i=0;i<list.length;i++) if (list[i].n === n) return list[i];
+    return null;
+  }
+
+  function renderQuranList(){
+    elTitle.textContent = "القرآن أقرأ وأردد";
+    elSub.textContent = "سور قصيرة";
+    elBack.style.display = "inline-block";
+    app.innerHTML = "";
+    app.appendChild(el("p", "lead", "اختار سورة، وبعدها دوس على أي آية تسمعها وتعيدها وراها."));
+    var card = el("div", "card");
+    (data.din.surahs||[]).forEach(function(s){
+      card.appendChild(row("سورة " + s.name, arNum.format(s.ayat.length) + " آيات", null, function(){ location.hash = "#/din/quran/" + s.n; }));
+    });
+    app.appendChild(card);
+    app.appendChild(el("p", "src", data.din.quran_source || ""));
+    addTip("din:quran");
+    addWatermark();
+    window.scrollTo(0,0);
+  }
+
+  var quranToken = 0;
+  function renderSurah(n){
+    var s = findSurah(n);
+    if (!s){ location.hash = "#/din/quran"; return; }
+    quranToken++;
+    TTS.stop();
+    elTitle.textContent = "سورة " + s.name;
+    elSub.textContent = arNum.format(s.ayat.length) + " آيات";
+    elBack.style.display = "inline-block";
+    app.innerHTML = "";
+    var box = el("div", "rev");
+    if (s.basmala && data.din.basmala) box.appendChild(el("div", "basmala", data.din.basmala));
+    var card = el("div", "card");
+    var nodes = [];
+    s.ayat.forEach(function(t, i){
+      var a = el("div", "ayah");
+      a.appendChild(el("span", "num", arNum.format(i+1)));
+      a.appendChild(el("span", "txt", t));
+      a.addEventListener("click", function(){ playOne(i); });
+      card.appendChild(a); nodes.push(a);
+    });
+    box.appendChild(card);
+    app.appendChild(box);
+    var nav = el("div", "nav");
+    var playB = el("button", "primary", "اسمع السورة كلها"); playB.type = "button";
+    var stopB = el("button", "", "وقّف"); stopB.type = "button"; stopB.disabled = true;
+    nav.appendChild(playB); nav.appendChild(stopB);
+    app.appendChild(nav);
+    function clearOn(){ nodes.forEach(function(x){ x.classList.remove("playing"); }); }
+    function playOne(i){
+      var tok = ++quranToken;
+      clearOn(); nodes[i].classList.add("playing");
+      stopB.disabled = false;
+      TTS.say(s.ayat[i], function(){ if (tok === quranToken) clearOn(); });
+    }
+    playB.addEventListener("click", function(){
+      var tok = ++quranToken, i = 0;
+      stopB.disabled = false;
+      function step(){
+        if (tok !== quranToken || i >= s.ayat.length){ clearOn(); stopB.disabled = true; return; }
+        clearOn(); nodes[i].classList.add("playing");
+        var at = i++;
+        TTS.say(s.ayat[at], function(){ if (tok === quranToken) setTimeout(step, 350); });
+      }
+      if (!TTS.ok){ toast("جهازك مفيهوش صوت للقراءة"); return; }
+      step();
+    });
+    stopB.addEventListener("click", function(){ quranToken++; TTS.stop(); clearOn(); stopB.disabled = true; });
+    if (!TTS.ok || !TTS.voice) app.appendChild(el("p", "src", "مفيش صوت عربي على الجهاز ده، اقرا الآيات بالعين وسمّعها لوالدتك."));
+    app.appendChild(el("p", "src", data.din.quran_source || ""));
+    addTip("din:quran:" + s.n);
+    addWatermark();
+    window.scrollTo(0,0);
+  }
+
+  var wuduStep = 0;
+  function renderWudu(){
+    var steps = (data.din && data.din.wudu) ? data.din.wudu : [];
+    if (!steps.length){ app.innerHTML = ""; app.appendChild(el("p", "lead", "المحتوى بيتحمّل.")); return; }
+    if (wuduStep >= steps.length) wuduStep = steps.length - 1;
+    if (wuduStep < 0) wuduStep = 0;
+    elTitle.textContent = "الوضوء خطوة خطوة";
+    elSub.textContent = "مس إسراء عطا";
+    elBack.style.display = "inline-block";
+    app.innerHTML = "";
+    var dots = el("div", "steps");
+    steps.forEach(function(_, i){ var d = el("div", "dot" + (i <= wuduStep ? " on" : "")); dots.appendChild(d); });
+    app.appendChild(dots);
+    var box = el("div", "rev");
+    box.appendChild(el("p", "stepno", "خطوة " + arNum.format(wuduStep+1) + " من " + arNum.format(steps.length)));
+    box.appendChild(el("h3", "", steps[wuduStep].title));
+    box.appendChild(el("p", "big", steps[wuduStep].text));
+    var ev = steps[wuduStep].evidence || {};
+    if (ev.matn){
+      var det = document.createElement("details");
+      det.className = "ev";
+      var sum = document.createElement("summary");
+      sum.textContent = "من الحديث";
+      det.appendChild(sum);
+      det.appendChild(el("p", "", "«" + ev.matn + "»"));
+      det.appendChild(el("p", "src", [ev.attribution, ev.reference, ev.grade].filter(Boolean).join(" · ")));
+      box.appendChild(det);
+    }
+    app.appendChild(box);
+    if (wuduStep === steps.length - 1){
+      var done = el("div", "rev");
+      done.appendChild(el("h3", "", "خلصت الوضوء"));
+      done.appendChild(el("p", "", "قول «أشهد أن لا إله إلا الله» وروح صلّي."));
+      app.appendChild(done);
+    }
+    var nav = el("div", "nav");
+    var prev = el("button", "", "اللي قبله"); prev.type = "button"; prev.disabled = wuduStep === 0;
+    var next = el("button", "primary", wuduStep === steps.length - 1 ? "من الأول" : "اللي بعده"); next.type = "button";
+    prev.addEventListener("click", function(){ if (wuduStep > 0){ wuduStep--; renderWudu(); } });
+    next.addEventListener("click", function(){ wuduStep = (wuduStep === steps.length - 1) ? 0 : wuduStep + 1; renderWudu(); });
+    nav.appendChild(prev); nav.appendChild(next);
+    app.appendChild(nav);
+    app.appendChild(el("p", "src", data.din.wudu_note || ""));
+    addTip("din:wudu:" + wuduStep);
+    addWatermark();
+    window.scrollTo(0,0);
+  }
+
+  function renderHadiths(){
+    elTitle.textContent = "أحاديث قصيرة";
+    elSub.textContent = "بمصدرها ودرجتها";
+    elBack.style.display = "inline-block";
+    app.innerHTML = "";
+    app.appendChild(el("p", "lead", "كل حديث مكتوب زي ما جه في مصدره، وتحته اسم الكتاب والرقم ودرجة الحديث. والمعنى بكلام بسيط للطفل."));
+    (data.din.hadiths||[]).forEach(function(h){
+      var box = el("div", "rev");
+      box.appendChild(el("p", "big", "«" + h.matn + "»"));
+      if (h.meaning) box.appendChild(el("p", "meaning", "المعنى بكلام بسيط: " + h.meaning));
+      box.appendChild(el("p", "src", [h.attribution, h.reference, h.grade].filter(Boolean).join(" · ")));
+      if (TTS.ok){
+        var b = el("button", "hidebtn", "اسمع الحديث"); b.type = "button";
+        b.addEventListener("click", function(){ TTS.say(h.matn); });
+        box.appendChild(b);
+      }
+      app.appendChild(box);
+    });
+    app.appendChild(el("p", "src", data.din.hadith_source || ""));
+    addTip("din:hadith");
+    addWatermark();
+    window.scrollTo(0,0);
+  }
+
+  function renderGames(){
+    elTitle.textContent = "ألعاب";
+    elSub.textContent = "من نفس المحتوى";
+    elBack.style.display = "inline-block";
+    app.innerHTML = "";
+    app.appendChild(el("p", "lead", "ألعاب من السور والأحاديث وخطوات الوضوء اللي فوق، عشان الطفل يثبّت اللي اتعلمه."));
+
+    // لعبة 1: الآية دي من أي سورة؟
+    var g1 = el("div", "game");
+    g1.appendChild(el("h3", "", "الآية دي من أي سورة؟"));
+    var q1 = el("p", "big", ""); g1.appendChild(q1);
+    var opts1 = el("div", ""); g1.appendChild(opts1);
+    var s1 = el("p", "score", "صح: ٠ · غلط: ٠"); g1.appendChild(s1);
+    var c1 = {ok:0, no:0};
+    function newQ1(){
+      var pool = [];
+      (data.din.surahs||[]).forEach(function(s){ s.ayat.forEach(function(t){ if (t.length > 14) pool.push({t:t, s:s}); }); });
+      if (!pool.length) return;
+      var pick = pool[Math.floor(Math.random()*pool.length)];
+      q1.textContent = "«" + pick.t + "»";
+      var names = [];
+      (data.din.surahs||[]).forEach(function(s){ if (s.name !== pick.s.name) names.push(s.name); });
+      var opts = shuffle([pick.s.name].concat(shuffle(names).slice(0,2)));
+      opts1.innerHTML = "";
+      opts.forEach(function(name){
+        var b = el("button", "opt", "سورة " + name); b.type = "button";
+        b.addEventListener("click", function(){
+          if (b.classList.contains("done")) return;
+          if (name === pick.s.name){ b.classList.add("ok"); c1.ok++; }
+          else { b.classList.add("bad"); c1.no++; }
+          s1.textContent = "صح: " + arNum.format(c1.ok) + " · غلط: " + arNum.format(c1.no);
+          Array.prototype.forEach.call(opts1.children, function(x){ x.classList.add("done"); });
+          setTimeout(newQ1, 1100);
+        });
+        opts1.appendChild(b);
+      });
+    }
+    newQ1();
+    app.appendChild(g1);
+
+    // لعبة 2: إيه الآية اللي بعدها؟
+    var g2 = el("div", "game");
+    g2.appendChild(el("h3", "", "إيه الآية اللي بعدها؟"));
+    var q2 = el("p", "big", ""); g2.appendChild(q2);
+    var opts2 = el("div", ""); g2.appendChild(opts2);
+    var s2 = el("p", "score", "صح: ٠ · غلط: ٠"); g2.appendChild(s2);
+    var c2 = {ok:0, no:0};
+    function newQ2(){
+      var cands = (data.din.surahs||[]).filter(function(s){ return s.ayat.length >= 3; });
+      if (!cands.length) return;
+      var s = cands[Math.floor(Math.random()*cands.length)];
+      var i = Math.floor(Math.random()*(s.ayat.length-1));
+      q2.textContent = "«" + s.ayat[i] + "»";
+      var right = s.ayat[i+1];
+      var others = [];
+      (data.din.surahs||[]).forEach(function(o){ if (o.n !== s.n) o.ayat.forEach(function(t){ if (t.length > 8) others.push(t); }); });
+      var opts = shuffle([right].concat(shuffle(others).slice(0,2)));
+      opts2.innerHTML = "";
+      opts.forEach(function(t){
+        var b = el("button", "opt", t); b.type = "button";
+        b.addEventListener("click", function(){
+          if (b.classList.contains("done")) return;
+          if (t === right){ b.classList.add("ok"); c2.ok++; } else { b.classList.add("bad"); c2.no++; }
+          s2.textContent = "صح: " + arNum.format(c2.ok) + " · غلط: " + arNum.format(c2.no);
+          Array.prototype.forEach.call(opts2.children, function(x){ x.classList.add("done"); });
+          setTimeout(newQ2, 1300);
+        });
+        opts2.appendChild(b);
+      });
+    }
+    newQ2();
+    app.appendChild(g2);
+
+    // لعبة 3: رتّب خطوات الوضوء
+    var g3 = el("div", "game");
+    g3.appendChild(el("h3", "", "رتّب خطوات الوضوء"));
+    g3.appendChild(el("p", "hint", "دوس على الخطوات بالترتيب الصح."));
+    var opts3 = el("div", ""); g3.appendChild(opts3);
+    var s3 = el("p", "score", "") ; g3.appendChild(s3);
+    function newQ3(){
+      var steps = (data.din.wudu||[]).map(function(w){ return w.title; });
+      var order = shuffle(steps.slice());
+      var idx = 0;
+      s3.textContent = "";
+      opts3.innerHTML = "";
+      order.forEach(function(title){
+        var b = el("button", "opt", title); b.type = "button";
+        b.addEventListener("click", function(){
+          if (b.classList.contains("done")) return;
+          if (title === steps[idx]){
+            b.classList.add("ok", "done"); idx++;
+            if (idx === steps.length){ s3.textContent = "تمام، رتبت الوضوء صح. 👏"; setTimeout(newQ3, 1600); }
+          } else {
+            b.classList.add("bad");
+            s3.textContent = "لأ، فكر تاني: إيه أول حاجة بتعملها؟";
+            setTimeout(function(){ b.classList.remove("bad"); }, 700);
+          }
+        });
+        opts3.appendChild(b);
+      });
+    }
+    newQ3();
+    app.appendChild(g3);
+
+    addTip("din:games");
+    addWatermark();
+    window.scrollTo(0,0);
+  }
+
+  function routeDin(parts){
+    if (!data.din){ location.hash = "#/"; return; }
+    var sub = parts[1] || "";
+    if (sub === "quran"){
+      if (parts[2]){ renderSurah(parseInt(decodeURIComponent(parts[2]), 10)); } else { renderQuranList(); }
+      return;
+    }
+    if (sub === "wudu"){ renderWudu(); return; }
+    if (sub === "hadith"){ renderHadiths(); return; }
+    if (sub === "games"){ renderGames(); return; }
+    renderDin();
+  }
+
   function route(){
     var h = (location.hash || "").replace(/^#\/?/, "");
     var parts = h.split("/").filter(Boolean);
     if (!data){ return; }
     if (parts.length === 0){ renderHome(); return; }
+    if (parts[0] === "din"){ routeDin(parts); return; }
+    TTS.stop();
     var y = findYear(decodeURIComponent(parts[0]));
     if (!y){ renderHome(); return; }
     if (parts.length === 1){ renderYear(y); return; }

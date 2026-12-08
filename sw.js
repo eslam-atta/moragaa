@@ -1,4 +1,4 @@
-const VERSION = "moragaa-v1";
+const VERSION = "moragaa-v2";
 const SHELL = [
   "./",
   "index.html",

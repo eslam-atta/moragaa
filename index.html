@@ -1078,6 +1078,7 @@
     elSub.textContent = "انطق بالإنجليزي";
     elBack.style.display = "inline-block";
     app.innerHTML = "";
+    if (REC) app.appendChild(el("p", "lead", "زرار «جرّب تقول» بيستخدم الميكروفون، والمتصفح بيبعت الصوت لخدمة الصوت الخاصة بيه عشان يتحقق من النطق. الصوت مش بيتسجّل ومش بيتحفظ. ولو مفيش ميكروفون، اسمع وكرر بزرار «اسمع»."));
     g.words.forEach(function(w){
       var card = el("div", "wordcard");
       card.appendChild(el("div", "en", w.en));

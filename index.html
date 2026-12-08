@@ -116,6 +116,27 @@
   body.hide-answers .a{filter:blur(6px);cursor:pointer;user-select:none;-webkit-user-select:none}
   body.hide-answers .a.revealed{filter:none;cursor:auto}
   .hint{font-size:12.5px;color:var(--ink-soft);margin:0 4px 12px}
+  .canvaswrap{position:relative;width:100%;border-radius:16px;overflow:hidden;background:#fffdf8;border:1px solid var(--line)}
+  .canvaswrap canvas{display:block;width:100%}
+  .cguide{position:absolute;inset:0;pointer-events:none}
+  .cdraw{position:absolute;inset:0;touch-action:none;cursor:crosshair}
+  .tools{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+  .toolrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .swatch{width:30px;height:30px;border-radius:50%;border:2px solid transparent;box-shadow:0 0 0 1px rgba(26,23,20,.15);cursor:pointer}
+  .swatch.on{border-color:#fffdf8;box-shadow:0 0 0 2px var(--accent)}
+  .pill{font-family:inherit;font-size:13.5px;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+  .pill.on,.pill.primary{background:var(--accent);color:#f4efe4;border-color:var(--accent)}
+  .lettergrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px;margin:0 0 12px}
+  .letterbtn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:14px;
+    border:1px solid rgba(26,23,20,.08);background:var(--card);color:var(--ink);font-family:inherit;cursor:pointer}
+  .letterbtn .glyph{font-size:26px;line-height:1.2}
+  .letterbtn .w{font-size:11px;color:var(--ink-soft)}
+  .lessonart{width:100%;max-width:240px;display:block;margin:0 auto 10px;background:#fffdf8;border-radius:14px}
+  .wordcard{background:var(--card);border:1px solid rgba(26,23,20,.08);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+  .wordcard .en{font-size:24px;font-weight:700;direction:ltr;text-align:left;font-family:"Segoe UI",Tahoma,sans-serif}
+  .wordcard .arw{font-size:14px;color:var(--ink-soft);margin-top:2px}
+  .wordcard .wrow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .wstat{font-size:13px;color:var(--ink-soft);margin-top:8px;line-height:1.7}
   .ayah{display:flex;gap:10px;align-items:flex-start;padding:13px 14px;border-bottom:1px solid var(--line);cursor:pointer}
   .ayah:last-child{border-bottom:0}
   .ayah .num{font-size:12px;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:2px 7px;flex:none;margin-top:7px}
@@ -278,6 +299,9 @@
     app.appendChild(el("div", "stage", "أقسام تانية"));
     var extra = el("div", "card");
     extra.appendChild(row("اعرف دينك", "قرآن · وضوء · أحاديث · ألعاب", null, function(){ location.hash = "#/din"; }));
+    extra.appendChild(row("تعليم الكتابة", "تتبّع الحروف بالقلم", null, function(){ location.hash = "#/write"; }));
+    extra.appendChild(row("تعليم الرسم", "خطوة خطوة", null, function(){ location.hash = "#/draw"; }));
+    extra.appendChild(row("انطق بالإنجليزي", "اسمع وكرر", null, function(){ location.hash = "#/english"; }));
     app.appendChild(extra);
     addTip("home");
     addWatermark();
@@ -666,6 +690,415 @@
     window.scrollTo(0,0);
   }
 
+  // ---------------------------------------------------------------- كانفاس (كتابة ورسم)
+  var COLORS = ["#14453a", "#1a1714", "#a03b2e", "#1d4e89", "#b8860b"];
+  var SIZES = [{n: "رفيع", v: 3}, {n: "وسط", v: 7}, {n: "تخين", v: 14}];
+
+  function sayEn(text){
+    if (!window.speechSynthesis) return false;
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    var vs = window.speechSynthesis.getVoices() || [];
+    var v = null;
+    for (var i = 0; i < vs.length; i++){ if (/^en/i.test(vs[i].lang)) { v = vs[i]; break; } }
+    u.lang = v ? v.lang : "en-US";
+    if (v) u.voice = v;
+    u.rate = 0.85;
+    window.speechSynthesis.speak(u);
+    return true;
+  }
+
+  function mountCanvas(host, drawGuide){
+    var wrap = el("div", "canvaswrap");
+    var g = document.createElement("canvas"); g.className = "cguide";
+    var c = document.createElement("canvas"); c.className = "cdraw";
+    wrap.appendChild(g); wrap.appendChild(c);
+    host.appendChild(wrap);
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var W = 320, H = 360;
+    var st = {color: COLORS[0], size: 7, eraser: false};
+    var drawing = false, last = null, undoStack = [];
+    var ctx = c.getContext("2d");
+
+    function paintGuide(){
+      var gx = g.getContext("2d");
+      gx.setTransform(1, 0, 0, 1, 0, 0);
+      gx.clearRect(0, 0, g.width, g.height);
+      gx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (drawGuide) drawGuide(gx, W, H);
+    }
+    function size(){
+      W = Math.max(240, wrap.clientWidth || 320);
+      H = Math.round(Math.min(Math.max(W * 0.95, 300), 430));
+      [g, c].forEach(function(cv){
+        cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+        cv.style.width = W + "px"; cv.style.height = H + "px";
+      });
+      paintGuide();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+    }
+    size();
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+
+    function pt(e){ var r = c.getBoundingClientRect(); return {x: e.clientX - r.left, y: e.clientY - r.top}; }
+    function stroke(a, b){
+      ctx.globalCompositeOperation = st.eraser ? "destination-out" : "source-over";
+      ctx.strokeStyle = st.color; ctx.lineWidth = st.size;
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      ctx.globalCompositeOperation = "source-over";
+    }
+    c.addEventListener("pointerdown", function(e){
+      e.preventDefault();
+      if (c.setPointerCapture && e.pointerId != null){ try { c.setPointerCapture(e.pointerId); } catch (err) {} }
+      try { undoStack.push(ctx.getImageData(0, 0, c.width, c.height)); if (undoStack.length > 8) undoStack.shift(); } catch (err) {}
+      drawing = true; last = pt(e); stroke(last, last);
+    });
+    c.addEventListener("pointermove", function(e){
+      if (!drawing) return;
+      e.preventDefault();
+      var p = pt(e); stroke(last, p); last = p;
+    });
+    ["pointerup", "pointercancel", "pointerleave"].forEach(function(t){
+      c.addEventListener(t, function(){ drawing = false; last = null; });
+    });
+
+    return {
+      setTool: function(o){
+        if (o.color) { st.color = o.color; st.eraser = false; }
+        if (o.size) st.size = o.size;
+        if (o.eraser != null) st.eraser = o.eraser;
+      },
+      undo: function(){ var s = undoStack.pop(); if (s){ try { ctx.putImageData(s, 0, 0); } catch (e) {} } },
+      clear: function(){
+        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, c.width, c.height); ctx.restore();
+        undoStack = [];
+      },
+      save: function(){
+        var out = document.createElement("canvas");
+        out.width = g.width; out.height = g.height;
+        var o = out.getContext("2d");
+        o.fillStyle = "#fffdf8"; o.fillRect(0, 0, out.width, out.height);
+        o.drawImage(g, 0, 0); o.drawImage(c, 0, 0);
+        out.toBlob(function(blob){
+          if (!blob) return;
+          var file = new File([blob], "moragaa.png", {type: "image/png"});
+          if (navigator.canShare && navigator.canShare({files: [file]})){
+            navigator.share({files: [file], title: "مراجعات مس إسراء عطا"}).catch(function(){});
+          } else {
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement("a");
+            a.href = url; a.download = "moragaa.png";
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+            toast("الصورة اتحملت على الجهاز");
+          }
+        }, "image/png");
+      }
+    };
+  }
+
+  function canvasToolbar(api, host){
+    var bar = el("div", "tools");
+    var colors = el("div", "toolrow");
+    var eraserBtn = el("button", "pill", "ممحاة");
+    COLORS.forEach(function(col, i){
+      var b = el("button", "swatch"); b.type = "button"; b.style.background = col;
+      if (i === 0) b.classList.add("on");
+      b.setAttribute("aria-label", "لون");
+      b.addEventListener("click", function(){
+        Array.prototype.forEach.call(colors.querySelectorAll(".swatch"), function(x){ x.classList.remove("on"); });
+        b.classList.add("on"); api.setTool({color: col}); eraserBtn.classList.remove("on");
+      });
+      colors.appendChild(b);
+    });
+    bar.appendChild(colors);
+    var sizes = el("div", "toolrow");
+    SIZES.forEach(function(s, i){
+      var b = el("button", "pill", s.n); b.type = "button";
+      if (i === 1) b.classList.add("on");
+      b.addEventListener("click", function(){
+        Array.prototype.forEach.call(sizes.querySelectorAll(".pill"), function(x){ if (x !== eraserBtn) x.classList.remove("on"); });
+        b.classList.add("on"); api.setTool({size: s.v});
+      });
+      sizes.appendChild(b);
+    });
+    eraserBtn.type = "button";
+    eraserBtn.addEventListener("click", function(){
+      var on = !eraserBtn.classList.contains("on");
+      if (on) eraserBtn.classList.add("on"); else eraserBtn.classList.remove("on");
+      api.setTool({eraser: on});
+    });
+    sizes.appendChild(eraserBtn);
+    bar.appendChild(sizes);
+    var acts = el("div", "toolrow");
+    var u = el("button", "pill", "تراجع"); u.type = "button"; u.addEventListener("click", api.undo);
+    var cl = el("button", "pill", "صفحة جديدة"); cl.type = "button"; cl.addEventListener("click", api.clear);
+    var sv = el("button", "pill primary", "حفظ/مشاركة"); sv.type = "button"; sv.addEventListener("click", api.save);
+    acts.appendChild(u); acts.appendChild(cl); acts.appendChild(sv);
+    bar.appendChild(acts);
+    host.appendChild(bar);
+  }
+
+  // ------------------------------------------------ تعليم الكتابة
+  function renderWrite(){
+    elTitle.textContent = "تعليم الكتابة";
+    elSub.textContent = "تتبّع الحروف";
+    elBack.style.display = "inline-block";
+    app.innerHTML = "";
+    app.appendChild(el("p", "lead", (data.write && data.write.note) || "اتتبع الحرف الباهت بإصبعك."));
+    var card = el("div", "card");
+    card.appendChild(row("صفحة فاضية", "اكتب أو ارسم اللي انت عايزه", null, function(){ location.hash = "#/write/free"; }));
+    app.appendChild(card);
+    app.appendChild(el("div", "stage", "الحروف"));
+    var grid = el("div", "lettergrid");
+    ((data.write && data.write.letters) || []).forEach(function(L, i){
+      var b = el("button", "letterbtn"); b.type = "button";
+      b.appendChild(el("span", "glyph", L.ch));
+      b.appendChild(el("span", "w", L.word));
+      b.addEventListener("click", function(){ location.hash = "#/write/" + i; });
+      grid.appendChild(b);
+    });
+    app.appendChild(grid);
+    addTip("write");
+    addWatermark();
+    window.scrollTo(0, 0);
+  }
+
+  function letterGuide(ch){
+    return function(gx, W, H){
+      var size = Math.min(W / 3.2, H / 3.0);
+      gx.fillStyle = "rgba(20,69,58,.15)";
+      gx.font = "bold " + size + "px 'Noto Naskh Arabic','Amiri','Scheherazade New',serif";
+      gx.textAlign = "center"; gx.textBaseline = "middle";
+      for (var i = 0; i < 3; i++) gx.fillText(ch, W * (0.80 - i * 0.30), H / 2);
+      gx.strokeStyle = "rgba(26,23,20,.13)"; gx.lineWidth = 1;
+      gx.setLineDash([6, 6]);
+      [0.28, 0.58, 0.86].forEach(function(f){
+        gx.beginPath(); gx.moveTo(10, H * f); gx.lineTo(W - 10, H * f); gx.stroke();
+      });
+      gx.setLineDash([]);
+      gx.fillStyle = "rgba(20,69,58,.35)";
+      gx.font = "13px 'Segoe UI',Tahoma,sans-serif";
+      gx.textAlign = "right";
+      gx.fillText("← ابدأ من هنا", W - 12, 20);
+    };
+  }
+
+  function renderWriteLetter(i){
+    var letters = (data.write && data.write.letters) || [];
+    var L = letters[i];
+    if (!L){ location.hash = "#/write"; return; }
+    elTitle.textContent = "حرف " + L.ch;
+    elSub.textContent = L.word;
+    elBack.style.display = "inline-block";
+    app.innerHTML = "";
+    var host = el("div", "rev");
+    app.appendChild(host);
+    var api = mountCanvas(host, letterGuide(L.ch));
+    canvasToolbar(api, host);
+    var nav = el("div", "nav");
+    var prev = el("button", "", "الحرف اللي قبله"); prev.type = "button"; prev.disabled = i === 0;
+    var next = el("button", "primary", i >= letters.length - 1 ? "صفحة فاضية" : "الحرف اللي بعده"); next.type = "button";
+    prev.addEventListener("click", function(){ if (i > 0) location.hash = "#/write/" + (i - 1); });
+    next.addEventListener("click", function(){ location.hash = "#/write/" + (i >= letters.length - 1 ? "free" : (i + 1)); });
+    nav.appendChild(prev); nav.appendChild(next);
+    app.appendChild(nav);
+    app.appendChild(el("p", "src", "اكتب فوق الحرف الباهت من اليمين للشمال. زر الحفظ بيطلع صورة فيها اللي انت كتبته."));
+    addTip("write:" + L.ch);
+    addWatermark();
+    window.scrollTo(0, 0);
+  }
+
+  function renderWriteFree(){
+    elTitle.textContent = "صفحة فاضية";
+    elSub.textContent = "اكتب براحتك";
+    elBack.style.display = "inline-block";
+    app.innerHTML = "";
+    var host = el("div", "rev");
+    app.appendChild(host);
+    var api = mountCanvas(host, function(gx, W, H){
+      gx.strokeStyle = "rgba(26,23,20,.12)"; gx.lineWidth = 1; gx.setLineDash([6, 6]);
+      [0.28, 0.58, 0.86].forEach(function(f){
+        gx.beginPath(); gx.moveTo(10, H * f); gx.lineTo(W - 10, H * f); gx.stroke();
+      });
+      gx.setLineDash([]);
+    });
+    canvasToolbar(api, host);
+    addTip("write:free");
+    addWatermark();
+    window.scrollTo(0, 0);
+  }
+
+  // ------------------------------------------------ تعليم الرسم
+  function svgFor(shapes){
+    var s = '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" class="lessonart">';
+    shapes.forEach(function(sh){
+      var st = ' fill="none" stroke="#14453a" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"';
+      if (sh.k === "rect") s += '<rect x="' + sh.x + '" y="' + sh.y + '" width="' + sh.w + '" height="' + sh.h + '"' + st + '/>';
+      else if (sh.k === "circle") s += '<circle cx="' + sh.cx + '" cy="' + sh.cy + '" r="' + sh.r + '"' + st + '/>';
+      else if (sh.k === "ellipse") s += '<ellipse cx="' + sh.cx + '" cy="' + sh.cy + '" rx="' + sh.rx + '" ry="' + sh.ry + '"' + st + '/>';
+      else if (sh.k === "line") s += '<line x1="' + sh.x1 + '" y1="' + sh.y1 + '" x2="' + sh.x2 + '" y2="' + sh.y2 + '"' + st + '/>';
+      else if (sh.k === "poly") s += '<polygon points="' + sh.pts.join(" ") + '"' + st + '/>';
+    });
+    return s + "</svg>";
+  }
+
+  function drawShapesOnCanvas(gx, shapes, W, H, alpha, lw){
+    var sx = W / 100, sy = H / 100;
+    gx.save();
+    gx.globalAlpha = alpha; gx.lineWidth = lw;
+    gx.strokeStyle = "#14453a"; gx.fillStyle = "rgba(20,69,58,.08)";
+    shapes.forEach(function(s){
+      gx.beginPath();
+      if (s.k === "rect") gx.rect(s.x * sx, s.y * sy, s.w * sx, s.h * sy);
+      else if (s.k === "circle") gx.arc(s.cx * sx, s.cy * sy, s.r * Math.min(sx, sy), 0, Math.PI * 2);
+      else if (s.k === "ellipse") gx.ellipse(s.cx * sx, s.cy * sy, s.rx * sx, s.ry * sy, 0, 0, Math.PI * 2);
+      else if (s.k === "line") { gx.moveTo(s.x1 * sx, s.y1 * sy); gx.lineTo(s.x2 * sx, s.y2 * sy); }
+      else if (s.k === "poly") {
+        gx.moveTo(s.pts[0] * sx, s.pts[1] * sy);
+        for (var i = 2; i < s.pts.length; i += 2) gx.lineTo(s.pts[i] * sx, s.pts[i + 1] * sy);
+        gx.closePath();
+      }
+      if (s.k === "line") gx.stroke(); else { gx.fill(); gx.stroke(); }
+    });
+    gx.restore();
+  }
+
+  function renderDraw(){
+    elTitle.textContent = "تعليم الرسم";
+    elSub.textContent = "خطوة خطوة";
+    elBack.style.display = "inline-block";
+    app.innerHTML = "";
+    app.appendChild(el("p", "lead", (data.drawing && data.drawing.note) || "كل درس خطوات صغيرة."));
+    var card = el("div", "card");
+    card.appendChild(row("صفحة رسم فاضية", "ارسم اللي انت عايزه", null, function(){ location.hash = "#/write/free"; }));
+    ((data.drawing && data.drawing.lessons) || []).forEach(function(L){
+      card.appendChild(row(L.title, arNum.format(L.steps.length) + " خطوات", null, function(){ location.hash = "#/draw/" + L.id; }));
+    });
+    app.appendChild(card);
+    addTip("draw");
+    addWatermark();
+    window.scrollTo(0, 0);
+  }
+
+  function renderDrawLesson(id){
+    var lessons = (data.drawing && data.drawing.lessons) || [];
+    var L = null;
+    lessons.forEach(function(x){ if (x.id === id) L = x; });
+    if (!L){ location.hash = "#/draw"; return; }
+    var step = 0;
+    elTitle.textContent = L.title;
+    elSub.textContent = "تعليم الرسم";
+    elBack.style.display = "inline-block";
+    app.innerHTML = "";
+    var host = el("div", "rev");
+    var art = el("div", "");
+    host.appendChild(art);
+    app.appendChild(host);
+    var label = el("p", "big", "");
+    host.appendChild(label);
+    var all = [];
+    L.steps.forEach(function(s){ all = all.concat(s.shapes); });
+    var api = mountCanvas(host, function(gx, W, H){ drawShapesOnCanvas(gx, all, W, H, 0.16, 2); });
+    canvasToolbar(api, host);
+    var nav = el("div", "nav");
+    var prev = el("button", "", "الخطوة اللي قبلها"); prev.type = "button";
+    var next = el("button", "primary", "الخطوة اللي بعدها"); next.type = "button";
+    function paint(){
+      var shapes = [];
+      for (var i = 0; i <= step && i < L.steps.length; i++) shapes = shapes.concat(L.steps[i].shapes);
+      art.innerHTML = svgFor(shapes);
+      label.textContent = "خطوة " + arNum.format(step + 1) + " من " + arNum.format(L.steps.length) + ": " + L.steps[step].label;
+      prev.disabled = step === 0;
+      next.textContent = step >= L.steps.length - 1 ? "من الأول" : "الخطوة اللي بعدها";
+    }
+    prev.addEventListener("click", function(){ if (step > 0){ step--; paint(); } });
+    next.addEventListener("click", function(){ step = (step >= L.steps.length - 1) ? 0 : step + 1; paint(); });
+    nav.appendChild(prev); nav.appendChild(next);
+    app.appendChild(nav);
+    app.appendChild(el("p", "src", "الشكل الباهت على الصفحة هو الرسمة كاملة، ارسم فوقه أو جانبها."));
+    paint();
+    addTip("draw:" + L.id);
+    addWatermark();
+    window.scrollTo(0, 0);
+  }
+
+  // ------------------------------------------------ انطق بالإنجليزي
+  var REC = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  function renderEnglish(){
+    elTitle.textContent = "انطق بالإنجليزي";
+    elSub.textContent = "اسمع وكرر";
+    elBack.style.display = "inline-block";
+    app.innerHTML = "";
+    app.appendChild(el("p", "lead", (data.english && data.english.note) || ""));
+    var card = el("div", "card");
+    ((data.english && data.english.groups) || []).forEach(function(g){
+      card.appendChild(row(g.name, arNum.format(g.words.length) + " كلمة", null, function(){ location.hash = "#/english/" + g.id; }));
+    });
+    app.appendChild(card);
+    if (!REC) app.appendChild(el("p", "src", "المتصفح ده مش بيدعم الاستماع، لكن تقدر تسمع كل كلمة وتكررها بصوت عالي."));
+    addTip("english");
+    addWatermark();
+    window.scrollTo(0, 0);
+  }
+
+  function listenWord(word, btn, stat){
+    if (!REC){ stat.textContent = "الاستماع مش متاح في المتصفح ده. اسمع الكلمة وكررها بصوت عالي."; return; }
+    var r = new REC();
+    r.lang = "en-US"; r.interimResults = false; r.maxAlternatives = 3;
+    stat.textContent = "بيسمعك… اتكلم";
+    btn.disabled = true;
+    r.onresult = function(ev){
+      var heard = [];
+      for (var i = 0; i < ev.results[0].length; i++){
+        heard.push((ev.results[0][i].transcript || "").toLowerCase().replace(/[^a-z ]/g, "").trim());
+      }
+      var ok = heard.some(function(h){ return h === word || h.split(" ").indexOf(word) >= 0; });
+      stat.textContent = ok ? "تمام! سمعها صح ✅" : "قربت… جرّب تاني براحة 🙂 (سمع: " + (heard[0] || "حاجة مش واضحة") + ")";
+    };
+    r.onerror = function(ev){
+      if (ev.error === "not-allowed" || ev.error === "service-not-allowed") stat.textContent = "الميكروفون مقفول. اسمح للموقع يستخدم الميكروفون من إعدادات المتصفح وجرب تاني.";
+      else if (ev.error === "no-speech") stat.textContent = "ماسمعتش حاجة، جرّب تاني.";
+      else if (ev.error === "network") stat.textContent = "الاستماع محتاج نت، وجرّب تاني لما النت يرجع.";
+      else stat.textContent = "الاستماع مش شغال دلوقتي. جرّب تاني أو اسمع الكلمة بس.";
+    };
+    r.onend = function(){ btn.disabled = false; };
+    try { r.start(); } catch (e) { btn.disabled = false; stat.textContent = "الاستماع مش شغال دلوقتي."; }
+  }
+
+  function renderEnglishGroup(gid){
+    var g = null;
+    ((data.english && data.english.groups) || []).forEach(function(x){ if (x.id === gid) g = x; });
+    if (!g){ location.hash = "#/english"; return; }
+    elTitle.textContent = g.name;
+    elSub.textContent = "انطق بالإنجليزي";
+    elBack.style.display = "inline-block";
+    app.innerHTML = "";
+    g.words.forEach(function(w){
+      var card = el("div", "wordcard");
+      card.appendChild(el("div", "en", w.en));
+      card.appendChild(el("div", "arw", w.ar));
+      var row2 = el("div", "wrow");
+      var hear = el("button", "pill", "اسمع"); hear.type = "button";
+      hear.addEventListener("click", function(){ sayEn(w.en); });
+      var tryB = el("button", "pill primary", "جرّب تقول"); tryB.type = "button";
+      var stat = el("div", "wstat", "");
+      tryB.addEventListener("click", function(){ listenWord(w.en, tryB, stat); });
+      row2.appendChild(hear);
+      if (REC) row2.appendChild(tryB);
+      card.appendChild(row2);
+      if (stat) card.appendChild(stat);
+      app.appendChild(card);
+    });
+    app.appendChild(el("p", "src", (data.english && data.english.note) || ""));
+    addTip("english:" + g.id);
+    addWatermark();
+    window.scrollTo(0, 0);
+  }
+
   function routeDin(parts){
     if (!data.din){ location.hash = "#/"; return; }
     var sub = parts[1] || "";
@@ -685,6 +1118,19 @@
     if (!data){ return; }
     if (parts.length === 0){ renderHome(); return; }
     if (parts[0] === "din"){ routeDin(parts); return; }
+    if (parts[0] === "write"){
+      if (parts[1] === "free"){ renderWriteFree(); return; }
+      if (parts[1] != null && parts[1] !== ""){ renderWriteLetter(parseInt(decodeURIComponent(parts[1]), 10)); return; }
+      renderWrite(); return;
+    }
+    if (parts[0] === "draw"){
+      if (parts[1]){ renderDrawLesson(decodeURIComponent(parts[1])); return; }
+      renderDraw(); return;
+    }
+    if (parts[0] === "english"){
+      if (parts[1]){ renderEnglishGroup(decodeURIComponent(parts[1])); return; }
+      renderEnglish(); return;
+    }
     TTS.stop();
     var y = findYear(decodeURIComponent(parts[0]));
     if (!y){ renderHome(); return; }
